@@ -7,7 +7,8 @@ cd "$(dirname "$0")"
 [ "$(id -u)" = 0 ] || { echo "Please run as root: sudo ./install.sh"; exit 1; }
 command -v apt-get >/dev/null || { echo "This installer supports Debian/Ubuntu only."; exit 1; }
 SRC=src; [ -d src ] || SRC=.
-if [ ! -x bin/lean-l2tpd ] || [ "$(uname -m)" != x86_64 ]; then BUILD_FROM_SOURCE=1; fi
+# A release tarball ships bin/lean-l2tpd built for the architecture named in bin/ARCH.
+if [ ! -x bin/lean-l2tpd ] || [ "$(cat bin/ARCH 2>/dev/null || echo x86_64)" != "$(uname -m)" ]; then BUILD_FROM_SOURCE=1; fi
 
 VPN_SUBNET="10.20.0.0/24"
 rnd() { head -c 32 /dev/urandom | base64 | tr -d '/+=' | head -c "$1"; }

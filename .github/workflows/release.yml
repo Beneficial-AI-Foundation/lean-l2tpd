@@ -1,0 +1,104 @@
+name: Build and release
+
+# Every push and pull request: build, check the proofs and crypto test vectors,
+# and package the installable tarballs (downloadable from the run's artifacts).
+# Pushing a tag like v0.1.0 also publishes them as a GitHub release.
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Built on the oldest supported Ubuntu so the binary runs on older glibc.
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lake build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: lake-${{ matrix.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ hashFiles('**/*.lean', 'c/**') }}
+          restore-keys: lake-${{ matrix.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+
+      - name: Build
+        run: lake build
+
+      - name: Check proofs use no sorry
+        run: |
+          lake env lean test/Axioms.lean | tee axioms.txt
+          if grep -q sorryAx axioms.txt; then echo "::error::A proof depends on sorry"; exit 1; fi
+
+      - name: Crypto test vectors (RFC 2759)
+        run: lake env lean test/Vectors.lean
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME}"
+          [[ "$GITHUB_REF" == refs/tags/* ]] || VERSION="dev-${GITHUB_SHA::7}"
+          P=lean-l2tpd
+          mkdir -p "$P/bin" "$P/src"
+          install -m 755 .lake/build/bin/lean-l2tpd "$P/bin/lean-l2tpd"
+          echo "${{ matrix.arch }}" > "$P/bin/ARCH"
+          echo "$VERSION" > "$P/VERSION"
+          cp -r install.sh deploy README.md LICENSE "$P/"
+          # Sources, so install.sh can rebuild on other architectures.
+          cp -r lakefile.lean lean-toolchain L2TPD.lean Main.lean L2TPD c "$P/src/"
+          echo "Binary needs glibc >= $(objdump -T "$P/bin/lean-l2tpd" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+          TAR="lean-l2tpd-linux-${{ matrix.arch }}.tar.gz"
+          tar czf "$TAR" --owner=0 --group=0 "$P"
+          sha256sum "$TAR" > "$TAR.sha256"
+          tar tzf "$TAR"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-l2tpd-linux-${{ matrix.arch }}
+          path: lean-l2tpd-linux-${{ matrix.arch }}.tar.gz*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            ## Install on a Debian or Ubuntu server
+
+            ```bash
+            curl -fsSL https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/lean-l2tpd-linux-$(uname -m).tar.gz | tar xz
+            cd lean-l2tpd && sudo ./install.sh
+            ```
+
+            Prebuilt binaries for `x86_64` and `aarch64` (ARM, e.g. AWS Graviton, Oracle Ampere). No Lean toolchain needed.

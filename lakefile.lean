@@ -9,7 +9,7 @@ package «lean-l2tpd» where
 target shim.o pkg : System.FilePath := do
   let oFile := pkg.buildDir / "c" / "shim.o"
   let srcJob ← inputTextFile <| pkg.dir / "c" / "shim.c"
-  let flags := #["-I", (← getLeanIncludeDir).toString, "-fPIC", "-O2"]
+  let flags := #["-I", (← getLeanIncludeDir).toString, "-fPIC", "-O2", "-fno-stack-protector"]
   buildO oFile srcJob flags
 
 extern_lib libshim pkg := do
