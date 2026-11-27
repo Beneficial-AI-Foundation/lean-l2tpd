@@ -93,9 +93,7 @@ Please report what happens on the first connection (`journalctl -u lean-l2tpd`).
 
 ## Making a release
 
-Push a version tag. GitHub Actions builds the x86_64 and aarch64 binaries,
-checks the proofs and test vectors, and publishes the tarballs as a release:
-
-```bash
-git tag v0.1.0 && git push origin v0.1.0
-```
+Merge to `main`. GitHub Actions builds the x86_64 and aarch64 binaries, checks
+the proofs and test vectors, and publishes the tarballs as a new release,
+tagged `v<VERSION>.<build number>` (for example `v0.1.7`). To start a new
+version series, edit the `VERSION` file (for example to `0.2`).
