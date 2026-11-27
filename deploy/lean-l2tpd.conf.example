@@ -1,0 +1,10 @@
+# /etc/lean-l2tpd.conf
+server_ip  = 10.20.0.1     # server's address inside the VPN
+prefix     = 24            # VPN subnet size (10.20.0.0/24)
+pool_start = 10.20.0.10    # first address handed to clients
+pool_size  = 100
+dns1       = 1.1.1.1
+dns2       = 8.8.8.8
+mtu        = 1400
+# One line per user:  user <name> <password>   (password may contain spaces)
+user alice change-me-please

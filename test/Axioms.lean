@@ -1,0 +1,5 @@
+import L2TPD
+#print axioms L2TPD.delivered_consecutive
+#print axioms L2TPD.poolAlloc_fresh
+#print axioms L2TPD.poolAlloc_nodup
+#print axioms L2TPD.network_needs_auth
