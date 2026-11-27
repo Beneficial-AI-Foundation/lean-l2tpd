@@ -8,13 +8,20 @@ Works with the **built-in VPN clients of iPhone, Mac and Windows**. No app neede
 
 ## Install (Debian or Ubuntu server)
 
-    git clone https://github.com/Beneficial-AI-Foundation/lean-l2tpd
-    cd lean-l2tpd
-    sudo ./install.sh
+Download the prebuilt release (x86_64 or ARM) and run the installer:
 
-From a git clone, the installer builds from source. It installs Lean
-automatically, and the build takes a few minutes. A release tarball with a
-prebuilt `bin/lean-l2tpd` skips the build.
+```bash
+curl -fsSL https://github.com/Beneficial-AI-Foundation/lean-l2tpd/releases/latest/download/lean-l2tpd-linux-$(uname -m).tar.gz | tar xz
+cd lean-l2tpd && sudo ./install.sh
+```
+
+Or build from source (the installer installs Lean automatically; the build
+takes a few minutes):
+
+```bash
+git clone https://github.com/Beneficial-AI-Foundation/lean-l2tpd
+cd lean-l2tpd && sudo ./install.sh
+```
 
 The installer prints your **server address, pre-shared key, username and
 password**. In your cloud provider's firewall, also allow inbound **UDP 500
@@ -83,3 +90,12 @@ Please report what happens on the first connection (`journalctl -u lean-l2tpd`).
 `lake build` (needs gcc and Lean 4.15 via elan). Run the tests with
 `lake env lean test/Vectors.lean` and `lake env lean test/Axioms.lean`.
 `test/client.py` is the end-to-end client and needs `pip install pycryptodome`.
+
+## Making a release
+
+Push a version tag. GitHub Actions builds the x86_64 and aarch64 binaries,
+checks the proofs and test vectors, and publishes the tarballs as a release:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
