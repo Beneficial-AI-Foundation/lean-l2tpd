@@ -4,8 +4,15 @@ import L2TPD.Crypto.DES
 /-! MS-CHAPv2 server-side computations (RFC 2759). -/
 namespace L2TPD.Crypto
 
+/-- UTF-16LE encoding. Characters outside the Basic Multilingual Plane
+    (above U+FFFF, e.g. emoji) become a surrogate pair, as Windows, macOS and
+    iOS encode them when hashing the password. -/
 def utf16le (s : String) : ByteArray :=
-  s.toList.foldl (fun b c => b.push (c.toNat % 256).toUInt8 |>.push (c.toNat / 256 % 256).toUInt8) .empty
+  let unit (b : ByteArray) (u : Nat) := b.push (u % 256).toUInt8 |>.push (u / 256 % 256).toUInt8
+  s.toList.foldl (fun b c =>
+    let n := c.toNat
+    if n < 0x10000 then unit b n
+    else unit (unit b (0xD800 + (n - 0x10000) / 1024)) (0xDC00 + (n - 0x10000) % 1024)) .empty
 
 def ntPasswordHash (password : String) : ByteArray := md4 (utf16le password)
 

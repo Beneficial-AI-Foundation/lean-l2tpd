@@ -62,6 +62,21 @@ these exact functions:
 - `network_needs_auth`: the network phase, where IP packets are forwarded, is
   reachable only through a successful MS-CHAPv2 check.
 
+Proved in `L2TPD/Forwarding.lean`, about the server function `handle` itself
+rather than a model of it:
+
+- `handle_tun_justified`: for any server state and any input (a UDP datagram,
+  a packet from the TUN device, or a timer tick), every IP packet the server
+  writes to the TUN device comes from a session that is up, is in the network
+  phase with IP configuration complete, and carries exactly the source address
+  that session was assigned. No other code path writes to the TUN device: not
+  L2TP control, not PPP link setup (LCP), sign-in (CHAP) or IP configuration
+  (IPCP), and not the timers.
+
+What this does not cover yet: that a session's phase follows the phase machine
+of `network_needs_auth` is checked by reading the code, not proved. The parsing
+of PPP options and the crypto are tested, not proved.
+
 Tested in `test/`:
 
 - The crypto matches the RFC 2759 test vectors.
@@ -71,8 +86,10 @@ Tested in `test/`:
   rejected and a spoofed source address is dropped.
 - The server survived 20,000 malformed packets.
 
-It has **not** yet been tested against real iPhone, Mac or Windows clients.
-Please report what happens on the first connection (`journalctl -u lean-l2tpd`).
+A real iPhone (iOS built-in L2TP client) has connected, signed in, received an
+IP and browsed through it. It has **not** yet been tested against real Mac or
+Windows clients. Please report what happens on the first connection
+(`journalctl -u lean-l2tpd`).
 
 ## Security notes
 
