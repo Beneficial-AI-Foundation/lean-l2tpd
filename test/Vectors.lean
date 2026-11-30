@@ -10,3 +10,10 @@ def peerC := ba [0x21,0x40,0x23,0x24,0x25,0x5E,0x26,0x2A,0x28,0x29,0x5F,0x2B,0x3
 #eval toHex (ntPasswordHash "clientPass")
 #eval toHex (generateNTResponse authC peerC "User" (ntPasswordHash "clientPass"))
 #eval authenticatorResponse (ntPasswordHash "clientPass") (generateNTResponse authC peerC "User" (ntPasswordHash "clientPass")) peerC authC "User"
+-- Characters outside the BMP must be encoded as UTF-16 surrogate pairs.
+-- Reference: MD4 of "😀".encode("utf-16-le") (pycryptodome).
+/-- info: "4B58A10CC20A4E7D808D218E1F80AABC" -/
+#guard_msgs in #eval toHex (ntPasswordHash "😀")
+-- Different passwords must not share a hash (U+F600 vs U+1F600).
+/-- info: false -/
+#guard_msgs in #eval toHex (ntPasswordHash "") == toHex (ntPasswordHash "😀")

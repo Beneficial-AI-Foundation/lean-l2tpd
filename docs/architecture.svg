@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="60" y="68" font-size="38" font-weight="700" fill="#0f172a">lean-l2tpd: how it works</text>
+  <text x="60" y="106" font-size="21" fill="#475569">An L2TP/IPsec VPN server: strongSwan encrypts, Lean does the VPN protocol, sign-in and IP assignment</text>
+
+  <!-- client -->
+  <rect x="60" y="300" width="230" height="200" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="175" y="350" font-size="23" font-weight="700" fill="#0f172a" text-anchor="middle">Your device</text>
+  <text x="175" y="385" font-size="18" fill="#475569" text-anchor="middle">iPhone · Mac · Windows</text>
+  <text x="175" y="420" font-size="18" fill="#475569" text-anchor="middle">built-in VPN client</text>
+  <text x="175" y="455" font-size="18" fill="#475569" text-anchor="middle">(no app)</text>
+
+  <!-- arrow client -> server -->
+  <line x1="292" y1="400" x2="378" y2="400" stroke="#475569" stroke-width="3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <text x="335" y="385" font-size="13" fill="#475569" text-anchor="middle">encrypted</text>
+  <text x="335" y="425" font-size="13" fill="#475569" text-anchor="middle">UDP 500/4500</text>
+
+  <!-- server outline -->
+  <rect x="380" y="150" width="1000" height="690" rx="22" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="404" y="186" font-size="20" font-weight="600" fill="#475569">Linux server</text>
+
+  <!-- strongSwan / kernel -->
+  <rect x="410" y="215" width="250" height="370" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="535" y="260" font-size="22" font-weight="700" fill="#334155" text-anchor="middle">IPsec layer</text>
+  <text x="535" y="292" font-size="17" fill="#475569" text-anchor="middle">strongSwan (key exchange)</text>
+  <text x="535" y="318" font-size="17" fill="#475569" text-anchor="middle">+ Linux kernel (encryption)</text>
+  <text x="535" y="370" font-size="16" fill="#64748b" text-anchor="middle">Existing, audited C code.</text>
+  <text x="535" y="394" font-size="16" fill="#64748b" text-anchor="middle">Checks the pre-shared key,</text>
+  <text x="535" y="418" font-size="16" fill="#64748b" text-anchor="middle">decrypts packets.</text>
+  <text x="535" y="470" font-size="16" fill="#64748b" text-anchor="middle">Firewall: port 1701 is only</text>
+  <text x="535" y="494" font-size="16" fill="#64748b" text-anchor="middle">reachable through IPsec</text>
+
+  <!-- arrow ipsec -> lean -->
+  <line x1="662" y1="400" x2="718" y2="400" stroke="#475569" stroke-width="3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <text x="690" y="368" font-size="13" fill="#475569" text-anchor="middle">L2TP</text>
+  <text x="690" y="384" font-size="13" fill="#475569" text-anchor="middle">:1701</text>
+
+  <!-- Lean process -->
+  <rect x="720" y="215" width="420" height="600" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="3"/>
+  <text x="930" y="256" font-size="24" font-weight="700" fill="#1e3a8a" text-anchor="middle">lean-l2tpd  (Lean 4)</text>
+  <text x="930" y="284" font-size="16" fill="#1e40af" text-anchor="middle">replaces the usual xl2tpd + pppd daemons</text>
+
+  <!-- pure handler -->
+  <rect x="745" y="305" width="370" height="345" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="930" y="335" font-size="17" font-weight="700" fill="#1e3a8a" text-anchor="middle">Server.lean: one pure function, handle</text>
+
+  <rect x="765" y="350" width="330" height="52" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="780" y="372" font-size="16" font-weight="700" fill="#14532d">L2TP control messages</text>
+  <text x="780" y="393" font-size="14" fill="#166534">in order, no gaps or duplicates ✓ proved</text>
+
+  <rect x="765" y="412" width="330" height="52" rx="9" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="780" y="434" font-size="16" font-weight="700" fill="#1e3a8a">PPP link setup (LCP)</text>
+  <text x="780" y="455" font-size="14" fill="#1e40af">tested</text>
+
+  <rect x="765" y="474" width="330" height="52" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="780" y="496" font-size="16" font-weight="700" fill="#14532d">MS-CHAPv2 sign-in gate</text>
+  <text x="780" y="517" font-size="14" fill="#166534">no traffic before successful sign-in ✓ proved</text>
+
+  <rect x="765" y="536" width="330" height="52" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="780" y="558" font-size="16" font-weight="700" fill="#14532d">IP address pool</text>
+  <text x="780" y="579" font-size="14" fill="#166534">two clients never share an IP ✓ proved</text>
+
+  <rect x="765" y="598" width="330" height="40" rx="9" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="780" y="624" font-size="16" font-weight="700" fill="#1e3a8a">IP config (IPCP) · <tspan font-weight="400" font-size="14" fill="#1e40af">tested</tspan></text>
+
+  <!-- crypto -->
+  <rect x="745" y="665" width="370" height="62" rx="12" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="930" y="692" font-size="16" font-weight="700" fill="#1e3a8a" text-anchor="middle">Crypto in pure Lean: MD4 · DES · SHA-1</text>
+  <text x="930" y="714" font-size="14" fill="#1e40af" text-anchor="middle">tested against RFC 2759 vectors</text>
+
+  <!-- IO shell -->
+  <rect x="745" y="742" width="370" height="58" rx="12" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="930" y="767" font-size="15" font-weight="700" fill="#1e3a8a" text-anchor="middle">Main.lean I/O loop (+ 110-line C shim)</text>
+  <text x="930" y="788" font-size="14" fill="#1e40af" text-anchor="middle">sockets, TUN device, clock, randomness · tested</text>
+
+  <!-- arrow lean -> tun -->
+  <line x1="1142" y1="500" x2="1188" y2="500" stroke="#475569" stroke-width="3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+
+  <!-- TUN / NAT -->
+  <rect x="1190" y="410" width="170" height="180" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="1275" y="455" font-size="20" font-weight="700" fill="#334155" text-anchor="middle">Linux kernel</text>
+  <text x="1275" y="487" font-size="16" fill="#475569" text-anchor="middle">TUN device</text>
+  <text x="1275" y="511" font-size="16" fill="#475569" text-anchor="middle">l2tp0</text>
+  <text x="1275" y="545" font-size="16" fill="#475569" text-anchor="middle">+ NAT</text>
+
+  <!-- arrow -> internet -->
+  <line x1="1362" y1="500" x2="1418" y2="500" stroke="#475569" stroke-width="3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  <rect x="1420" y="440" width="140" height="120" rx="60" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="1490" y="507" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">Internet</text>
+
+  <!-- legend -->
+  <g font-size="17">
+    <rect x="60" y="610" width="26" height="20" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="96" y="626" fill="#0f172a">Proved in Lean</text>
+    <text x="96" y="648" font-size="14" fill="#475569">L2TPD/Proofs.lean, no sorry.</text>
+    <text x="96" y="668" font-size="14" fill="#475569">The server calls these exact</text>
+    <text x="96" y="688" font-size="14" fill="#475569">functions.</text>
+    <rect x="60" y="712" width="26" height="20" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
+    <text x="96" y="728" fill="#0f172a">Lean, tested</text>
+    <rect x="60" y="752" width="26" height="20" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="96" y="768" fill="#0f172a">Not Lean</text>
+  </g>
+</svg>
