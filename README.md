@@ -53,7 +53,9 @@ pre-shared key**, enter the key, and use "User name and password".
 
 ## What is proved, what is tested
 
-Proved in Lean, in `L2TPD/Proofs.lean`, with no `sorry`. The server uses
+Proved in Lean, with no `sorry`. The statements are in
+`SRC/LEAN/SPEC/SPECS_FOR_HUMANS`, the proofs in `SRC/LEAN/PROOF/L2TPDProofs`
+(`Core.lean`), and `specs.csv` lists them in plain language. The server uses
 these exact functions:
 
 - `delivered_consecutive`: whatever arrives, L2TP control messages are
@@ -62,7 +64,7 @@ these exact functions:
 - `network_needs_auth`: the network phase, where IP packets are forwarded, is
   reachable only through a successful MS-CHAPv2 check.
 
-Proved in `L2TPD/Forwarding.lean`, about the server function `handle` itself
+Proved in `SRC/LEAN/PROOF/L2TPDProofs/Forwarding.lean`, about the server function `handle` itself
 rather than a model of it:
 
 - `handle_tun_justified`: for any server state and any input (a UDP datagram,
@@ -77,7 +79,7 @@ What this does not cover yet: that a session's phase follows the phase machine
 of `network_needs_auth` is checked by reading the code, not proved. The parsing
 of PPP options and the crypto are tested, not proved.
 
-Tested in `test/`:
+Tested in `test/` and `SRC/LEAN/CODE/L2TPDConformance/`:
 
 - The crypto matches the RFC 2759 test vectors.
 - `client.py` is an independent Python client (pycryptodome for MS-CHAPv2).
@@ -105,7 +107,8 @@ Windows clients. Please report what happens on the first connection
 ## Building from source
 
 `lake build` (needs gcc and Lean 4.15 via elan). Run the tests with
-`lake env lean test/Vectors.lean` and `lake env lean test/Axioms.lean`.
+`lake env lean SRC/LEAN/CODE/L2TPDConformance/Vectors.lean` and
+`lake env lean SRC/LEAN/PROOF/Axioms.lean`.
 `test/client.py` is the end-to-end client and needs `pip install pycryptodome`.
 
 ## Making a release

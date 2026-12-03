@@ -1,30 +1,19 @@
+import SPECS_FOR_HUMANS.Correctness.ControlChannelSequencing
+import SPECS_FOR_HUMANS.Correctness.ClientAddresses
+import SPECS_FOR_HUMANS.Security.Authentication
 /-!
-  Verified core pieces that the server uses directly:
-  * L2TP control-channel sequencing (RFC 2661 §5.8),
-  * the client IP pool,
-  * the PPP phase machine (authentication gate).
+  Proofs of the specs about the core pieces in `L2TPD.Core`: control-channel
+  sequencing, the client IP pool and the PPP authentication gate. Proof text
+  is unchanged from the earlier `L2TPD/Proofs.lean`.
 -/
 namespace L2TPD
 
 /-! ## L2TP control-channel sequencing -/
 
-def seqMod : Nat := 65536
-def nextSeq (n : Nat) : Nat := (n + 1) % seqMod
-
-/-- A control message is processed only if its Ns is exactly the next expected. -/
-def acceptCtl (nr ns : Nat) : Bool := ns == nr
-
-/-- The Ns values the receiver actually processes, given any incoming stream. -/
-def delivered : Nat → List Nat → List Nat
-  | _, [] => []
-  | nr, ns :: rest =>
-    if acceptCtl nr ns then ns :: delivered (nextSeq nr) rest else delivered nr rest
-
 /-- **In-order, gap-free, exactly-once.** Whatever an attacker or a lossy
     network sends, the processed control messages are numbered
     nr, nr+1, nr+2, … (mod 2¹⁶): no reordering, no gaps, no duplicates. -/
-theorem delivered_consecutive : ∀ (l : List Nat) (nr : Nat), nr < seqMod →
-    delivered nr l = (List.range (delivered nr l).length).map (fun i => (nr + i) % seqMod)
+theorem delivered_consecutive : delivered_consecutive_spec := fun
   | [], _, _ => rfl
   | ns :: rest, nr, h => by
     unfold delivered
@@ -46,12 +35,9 @@ theorem delivered_consecutive : ∀ (l : List Nat) (nr : Nat), nr < seqMod →
 
 /-! ## Client IP pool -/
 
-def poolAlloc (start size : Nat) (used : List Nat) : Option Nat :=
-  ((List.range size).map (start + ·)).find? (fun ip => !used.contains ip)
-
 /-- An allocated address is in the pool and not in use by anyone else. -/
-theorem poolAlloc_fresh {start size used ip} (h : poolAlloc start size used = some ip) :
-    ip ∉ used ∧ start ≤ ip ∧ ip < start + size := by
+theorem poolAlloc_fresh : poolAlloc_fresh_spec := by
+  intro start size used ip h
   unfold poolAlloc at h
   have hp := List.find?_some h
   have hm := List.mem_of_find?_eq_some h
@@ -62,33 +48,18 @@ theorem poolAlloc_fresh {start size used ip} (h : poolAlloc start size used = so
   simp at hp
   exact hp hu
 
-/-- No two clients ever get the same IP. -/
+/-- No two clients ever get the same IP. A corollary of `poolAlloc_fresh`,
+    kept as a lemma: a reader could not tell it apart from that spec. -/
 theorem poolAlloc_nodup {start size used ip} (hn : used.Nodup)
     (h : poolAlloc start size used = some ip) : (ip :: used).Nodup :=
   List.nodup_cons.2 ⟨(poolAlloc_fresh h).1, hn⟩
 
 /-! ## PPP phase machine (RFC 1661 §3.2) -/
 
-inductive Phase | establish | authenticate | network | terminate | dead
-  deriving DecidableEq, Repr, Inhabited
-
-inductive PEvent | lcpOpened | authOk | authFail | down
-  deriving DecidableEq, Repr
-
-def Phase.next : Phase → PEvent → Phase
-  | _, .down => .dead
-  | .establish, .lcpOpened => .authenticate
-  | .authenticate, .authOk => .network
-  | .authenticate, .authFail => .terminate
-  | p, _ => p
-
-def runPhase (p : Phase) (evs : List PEvent) : Phase := evs.foldl Phase.next p
-
 /-- **Authentication gate.** Starting from link establishment, the only way to
     reach the network phase (where IP packets are forwarded) is through an
     `authOk` event, which the server raises only after MS-CHAPv2 verification. -/
-theorem network_needs_auth : ∀ (evs : List PEvent) (p : Phase),
-    p ≠ .network → runPhase p evs = .network → PEvent.authOk ∈ evs
+theorem network_needs_auth : network_needs_auth_spec := fun
   | [], p, hp, h => absurd h hp
   | e :: rest, p, hp, h => by
     simp only [runPhase, List.foldl_cons] at h
