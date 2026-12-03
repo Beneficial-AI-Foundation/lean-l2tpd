@@ -99,7 +99,7 @@
   <g font-size="17">
     <rect x="60" y="610" width="26" height="20" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
     <text x="96" y="626" fill="#0f172a">Proved in Lean</text>
-    <text x="96" y="648" font-size="14" fill="#475569">L2TPD/Proofs.lean, no sorry.</text>
+    <text x="96" y="648" font-size="14" fill="#475569">SRC/LEAN/PROOF, no sorry.</text>
     <text x="96" y="668" font-size="14" fill="#475569">The server calls these exact</text>
     <text x="96" y="688" font-size="14" fill="#475569">functions.</text>
     <rect x="60" y="712" width="26" height="20" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>

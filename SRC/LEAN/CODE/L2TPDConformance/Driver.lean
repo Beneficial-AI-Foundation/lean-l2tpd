@@ -1,9 +1,9 @@
 /-
-Conformance driver for the crypto in L2TPD/Crypto. Not shipped, not a proof.
+Conformance driver for the crypto in SRC/LEAN/CODE/L2TPD/Crypto. Not shipped, not a proof.
 Reads one case per line from stdin:   <id> TAB <fn> TAB <arg> ...
 (byte arguments in hex; string arguments as hex of their UTF-8 bytes)
 and prints:                          <id> TAB <result>
-Run:  lake env lean --run formal/conformance/crypto/Driver.lean < cases.tsv
+Run:  lake env lean --run SRC/LEAN/CODE/L2TPDConformance/Driver.lean < cases.tsv
 -/
 import L2TPD
 open L2TPD L2TPD.Crypto
