@@ -10,10 +10,9 @@ COPY lean-toolchain ./
 RUN curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
       | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
 ENV PATH=/root/.elan/bin:$PATH
-COPY lakefile.lean L2TPD.lean Main.lean ./
-COPY L2TPD ./L2TPD
-COPY c ./c
-RUN lake build
+COPY lakefile.lean ./
+COPY SRC ./SRC
+RUN lake build L2TPD lean-l2tpd
 
 FROM debian:bookworm-slim
 RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q \

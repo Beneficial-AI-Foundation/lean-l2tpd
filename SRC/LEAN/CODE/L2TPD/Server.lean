@@ -1,5 +1,5 @@
 import L2TPD.Bytes
-import L2TPD.Proofs
+import L2TPD.Core
 import L2TPD.Crypto.MSCHAPv2
 /-!
   Pure server core: `handle` takes one input event and returns the new state

@@ -1,4 +1,4 @@
-import L2TPD.Server
+import SPECS_FOR_HUMANS.Security.PacketForwarding
 /-!
 # End-to-end forwarding guarantee
 
@@ -242,11 +242,8 @@ theorem presS_udp (peer : Addr) (pkt : ByteArray) : PresS S (handleUdp peer pkt)
     tick), every IP packet the server writes to TUN comes from a session that
     is up, has completed sign-in and IP configuration (network phase), and
     carries as its source address exactly the IP that session was assigned. -/
-theorem handle_tun_justified (srv : Server) (now : Nat) (rand : ByteArray) (i : Input)
-    (d : ByteArray) (h : Out.tun d ∈ (handle srv now rand i).2.toList) :
-    ∃ t ∈ srv.tunnels, ∃ s ∈ t.sessions,
-      s.up = true ∧ s.ppp.phase = .network ∧ s.ppp.ipUp = true ∧
-      s.ppp.clientIp = some (d.u32 12) := by
+theorem handle_tun_justified : handle_tun_justified_spec := by
+  intro srv now rand i d h
   have h0 : Inv srv ({ srv, now, rand } : World) := by
     intro d hd; simp at hd
   have key : ∀ d, Out.tun d ∈ (handle srv now rand i).2.toList → TunOk srv d := by
